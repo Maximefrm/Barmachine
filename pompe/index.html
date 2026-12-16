@@ -59,8 +59,9 @@ renderer.localClippingEnabled = true; stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a130e);
 const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000); cam.up.set(0,0,1); cam.position.set(110,-130,110);
 const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(0,0,8); ctl.enableDamping = true;
-scene.add(new THREE.HemisphereLight(0xfff1e0, 0x3a2e25, 1.8));
-const dl = new THREE.DirectionalLight(0xffffff, 1.8); dl.position.set(80,-60,150); scene.add(dl);
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x4a3a2e, 2.2));
+const dl = new THREE.DirectionalLight(0xffffff, 2.0); dl.position.set(80,-60,150); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffe2c0, 0.8); dl2.position.set(-90,80,60); scene.add(dl2);
 const clip = new THREE.Plane(new THREE.Vector3(0,-1,0), 30);
 let holder = null, groups = {};
 const loader = new GLTFLoader();
@@ -78,6 +79,7 @@ function load(file){
     holder = new THREE.Group(); holder.add(root); scene.add(holder);
     root.traverse(o => { if (o.isMesh) {
       o.material = o.material.clone(); o.material.clippingPlanes = [clip]; o.material.side = THREE.DoubleSide;
+      o.material.metalness = 0.05; o.material.roughness = 0.55;   // glTF met 1 par défaut : tout paraissait noir
       if (o.material.opacity < 1) { o.material.transparent = true; o.material.depthWrite = false; } } });
     const asm = root.getObjectByName('Pompe_V4') || root.children[0] || root;
     asm.children.forEach(ch => {

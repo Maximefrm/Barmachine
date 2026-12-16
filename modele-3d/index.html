@@ -109,7 +109,7 @@ dialog.sch .t{font-size:12px}dialog.sch .ts{font-size:10.5px;fill:var(--mute)}di
       <h2>VUE</h2>
       <div class="row">
         <button class="tog" id="explode" aria-pressed="false">Vue éclatée</button>
-        <button class="tog" id="labelsBtn" aria-pressed="true">Étiquettes</button>
+        <button class="tog" id="labelsBtn" aria-pressed="false">Étiquettes</button>
         <button class="tog" id="spin" aria-pressed="false">Rotation auto</button>
         <button id="resetCam">Recadrer</button>
       </div>
@@ -546,7 +546,7 @@ const LBL=[['Eau gazeuse · fût PET 4 L sous CO₂',G.keg,[0,Y_HUB+42,0]],['BAC
  ['Levage à ciseaux · servo · balance',lift,[R_OUT,PY+5,0]],['Plateau tournant · couronne dentée imprimée',turn,[...polar(R_TT-1,-20,TTY)]],['Pignon + NEMA 17 (cachés dans le socle)',G.base,[...polar(R_TT-1,PIN_A,10)]],['Colonne fixe',G.service,[...polar(2.5,135,27)]],['Socle noyer · électronique · LED d\'ambiance',G.base,[...polar(33,20,6)]]]
  .map(([t,par,p])=>{const o=new THREE.Object3D();o.position.set(...p);par.add(o);const d=document.createElement('div');d.className='lbl';if(t.includes('cachés'))d.dataset.hid=1;d.innerHTML='<span></span><i></i><b></b>';d.firstChild.textContent=t;document.getElementById('labels').append(d);return{o,d}});
 // ---- state & UI
-let armA=SLOT_A(0),liftY=0,explode=0,explodeT=0,showLabels=true,busy=false;
+let armA=SLOT_A(0),liftY=0,explode=0,explodeT=0,showLabels=false,busy=false;
 const $=id=>document.getElementById(id);
 const RECIPES5=[
  {n:'Mojito',i:[['rhum',50],['sour',30],['menthe',10],['soda',80]]},

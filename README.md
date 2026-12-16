@@ -12,8 +12,8 @@ Site : https://maximefrm.github.io/Barmachine/
 
 ## Mettre à jour un modèle
 
-- Pompe : déposer le nouveau `.glb` dans `pompe/modeles/` et ajouter une entrée dans `pompe/versions.json`
-  (la plus récente en premier). Les `.glb` sont générés par le script CadQuery `pompe_v4.py`.
+- Pompe : déposer le nouveau modèle (glTF au format `.gltf.json`, données intégrées) dans `pompe/modeles/` et ajouter une entrée dans `pompe/versions.json`
+  (la plus récente en premier). Les modèles sont générés par le script CadQuery `pompe_v4.py`.
 - Modèle complet : remplacer `modele-3d/index.html`.
 
 Le site est publié par GitHub Pages depuis la branche `main`, à la racine.

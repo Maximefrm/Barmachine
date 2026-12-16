@@ -1,6 +1,6 @@
 [
-  {"id": "v4_test", "nom": "V4 test – sans couvercle (proto actuel)", "date": "2026-12-16", "fichier": "modeles/pompe_v4_test.glb",
+  {"id": "v4_test", "nom": "V4 test – sans couvercle (proto actuel)", "date": "2026-12-16", "fichier": "modeles/pompe_v4_test.gltf.json",
    "notes": "Carter et plaque moteur fusionnés, becs de retenue du tube, vis M3x20 qui dépassent. Testée : ~0,74 ml/s à 60 tr/min, tient 400 tr/min."},
-  {"id": "v4_couvercle", "nom": "V4 – avec couvercle", "date": "2026-12-16", "fichier": "modeles/pompe_v4_couvercle.glb",
+  {"id": "v4_couvercle", "nom": "V4 – avec couvercle", "date": "2026-12-16", "fichier": "modeles/pompe_v4_couvercle.gltf.json",
    "notes": "Même pompe, avec couvercle vissé et rebord haut de guidage du tube."}
 ]

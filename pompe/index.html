@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Barmachine – pompe péristaltique</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120e0b;--panel:#1c1612;--line:#3a2e25;--ink:#f3ece2;--mute:#b9ab98;--amber:#f0a43a;--teal:#2fb3a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100vh}
+.stage{position:relative;background:#1a130e}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.head{position:absolute;left:24px;top:20px;pointer-events:none}
+.head h1{margin:0;font:700 28px/1.1 'Space Grotesk',sans-serif}
+.head p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.hint{position:absolute;left:24px;bottom:16px;color:var(--mute);font-size:13px;pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.side{background:var(--panel);border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.side h2{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+select{font:inherit;color:var(--ink);background:#251d17;border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 10px;width:100%}
+.notes{color:var(--mute);font-size:13px;margin:8px 0 0}
+label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:3px 0;font-size:14px}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid #0006;flex:none}
+input[type=range]{width:100%;accent-color:var(--amber)}
+a{color:var(--amber)}
+@media (max-width:900px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.stage{height:70vh}.side{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="head"><h1>Pompe péristaltique</h1><p>NEMA17 · tube silicone 4×6 · 3 galets de 2 × 623ZZ</p></div>
+    <div class="loading" id="loading">Chargement du modèle…</div>
+    <div class="hint">Glisser : tourner · clic droit : déplacer · molette : zoom · cotes en mm</div>
+  </div>
+  <aside class="side">
+    <div><h2>Version</h2><select id="ver"></select><p class="notes" id="notes"></p></div>
+    <div><h2>Pièces</h2><div id="parts"></div></div>
+    <div><h2>Vue éclatée</h2><input id="exp" type="range" min="0" max="1" step="0.01" value="0"></div>
+    <div><h2>Coupe</h2><input id="cut" type="range" min="-30" max="30" step="0.5" value="30"></div>
+    <label><input id="spin" type="checkbox"> Faire tourner le rotor</label>
+    <p class="notes"><a href="../">← Retour au projet</a></p>
+  </aside>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const NAMES = {carter:'Carter (avec plaque moteur)',couvercle:'Couvercle',rotor_bas:'Rotor bas',rotor_haut:'Rotor haut',
+  moteur:'NEMA17 (simplifié)',arbre:'Arbre Ø5',roulements:'Roulements 623ZZ',visserie:'Vis, rondelles, écrous',tube:'Tube 4×6'};
+const EXPLODE = {couvercle:35,rotor_haut:22,rotor_bas:12,roulements:16,visserie:12,tube:0,carter:0,moteur:-25,arbre:-25};
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(devicePixelRatio);
+renderer.localClippingEnabled = true; stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a130e);
+const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000); cam.up.set(0,0,1); cam.position.set(110,-130,110);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(0,0,8); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xfff1e0, 0x3a2e25, 1.8));
+const dl = new THREE.DirectionalLight(0xffffff, 1.8); dl.position.set(80,-60,150); scene.add(dl);
+const clip = new THREE.Plane(new THREE.Vector3(0,-1,0), 30);
+let holder = null, groups = {};
+const loader = new GLTFLoader();
+
+function resize(){ const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false);
+  cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+function load(file){
+  document.getElementById('loading').style.display = 'grid';
+  loader.load(file, g => {
+    if (holder) scene.remove(holder);
+    groups = {};
+    const root = g.scene; root.rotation.x = Math.PI/2;          // glTF Y-up -> Z-up
+    holder = new THREE.Group(); holder.add(root); scene.add(holder);
+    root.traverse(o => { if (o.isMesh) {
+      o.material = o.material.clone(); o.material.clippingPlanes = [clip]; o.material.side = THREE.DoubleSide;
+      if (o.material.opacity < 1) { o.material.transparent = true; o.material.depthWrite = false; } } });
+    const asm = root.getObjectByName('Pompe_V4') || root.children[0] || root;
+    asm.children.forEach(ch => {
+      let key = Object.keys(NAMES).find(k => (ch.name||'').toLowerCase().includes(k));
+      if (!key) ch.traverse(o => { if (!key) key = Object.keys(NAMES).find(n => (o.name||'').toLowerCase().includes(n)); });
+      if (key) { groups[key] = ch; ch.userData.z0 = ch.position.z; }
+    });
+    const box = document.getElementById('parts'); box.innerHTML = '';
+    Object.entries(NAMES).forEach(([k,label]) => {
+      if (!groups[k]) return;
+      let col = '#888'; groups[k].traverse(o => { if (o.isMesh) col = '#' + o.material.color.getHexString(); });
+      const l = document.createElement('label');
+      l.innerHTML = `<input type="checkbox" checked> <span class="sw" style="background:${col}"></span> ${label}`;
+      l.querySelector('input').onchange = e => groups[k].visible = e.target.checked;
+      box.appendChild(l);
+    });
+    document.getElementById('loading').style.display = 'none';
+  }, undefined, () => { document.getElementById('loading').textContent = 'Impossible de charger le modèle.'; });
+}
+
+fetch('versions.json').then(r => r.json()).then(vs => {
+  const sel = document.getElementById('ver');
+  vs.forEach(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = `${v.nom} · ${v.date}`; sel.appendChild(o); });
+  const show = () => { const v = vs.find(x => x.id === sel.value); document.getElementById('notes').textContent = v.notes; load(v.fichier); };
+  sel.onchange = show; show();
+});
+document.getElementById('cut').oninput = e => clip.constant = +e.target.value;
+const t0 = performance.now();
+function loop(t){
+  const ex = +document.getElementById('exp').value;
+  for (const [k,g] of Object.entries(groups)) g.position.z = g.userData.z0 + ex * (EXPLODE[k]||0);
+  if (document.getElementById('spin').checked)
+    for (const k of ['rotor_bas','rotor_haut','roulements']) if (groups[k]) groups[k].rotation.z = (t - t0) / 1000;
+  ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

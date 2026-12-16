@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Barmachine – projet FabLab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120e0b;--panel:#1c1612;--line:#3a2e25;--ink:#f3ece2;--mute:#b9ab98;--amber:#f0a43a;--teal:#2fb3a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:56px 24px 64px}
+h1{font:700 44px/1.05 'Space Grotesk',sans-serif;margin:0}
+.lead{color:var(--mute);font-size:18px;max-width:640px;margin:14px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .15s}
+a.card:hover{border-color:var(--amber)}
+.card h2{font:600 20px/1.2 'Space Grotesk',sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:1px 9px;margin-bottom:12px}
+.soon{opacity:.55;pointer-events:none}
+footer{margin-top:48px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>La Barmachine 🍹</h1>
+  <p class="lead">Machine à cocktails automatique du Devinci FabLab : eau gazeuse au centre sous CO₂, jus par gravité, sirops par pompes péristaltiques et couronne d'alcools. Les modèles 3D ci-dessous sont toujours à jour.</p>
+  <div class="grid">
+    <a class="card" href="modele-3d/"><span class="tag">Vue d'ensemble</span><h2>Modèle 3D complet</h2><p>Toute la machine, avec le sélecteur de versions (V1 à V6), la vue éclatée et le cycle de service animé.</p></a>
+    <a class="card" href="pompe/"><span class="tag">Sous-ensemble</span><h2>Pompe péristaltique</h2><p>Pompe à sirop sur NEMA17 : versions V4 test (proto actuel) et V4 avec couvercle, vue éclatée et coupe.</p></a>
+    <a class="card soon" href="#"><span class="tag">À venir</span><h2>Vanne à pincement</h2><p>Lignes de jus par gravité : vanne fermée par ressort, ouverte par servo.</p></a>
+    <a class="card soon" href="#"><span class="tag">À venir</span><h2>Levage et socle</h2><p>Plateau tournant, couronne dentée et levage du verre.</p></a>
+  </div>
+  <footer>Projet suivi sur le Discord du FabLab · mis à jour au fil des prototypes.</footer>
+</main>
+</body>
+</html>
